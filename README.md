@@ -133,17 +133,20 @@ Cada regra tem um doc próprio em [`docs/rules/`](./docs/rules/README.md) com **
 
 ## Resultado real (2026-12-29)
 
-Os dois PWAs do autor foram auditados com a v0.1.0 nas URLs públicas. Números do `--json`:
+Os dois PWAs do autor foram auditados com a v0.1.0 nas URLs públicas. A primeira execução no ConsultaSim encontrou um erro real (service worker bloqueado pelo middleware de login); o achado virou a correção do [PR #1](https://github.com/GabrielLeandroSilva/consulta-sim/pull/1) (`fix: libera sw.js e chunks do next-pwa no middleware`, commit `7336718`). Números atuais do `--json` após o deploy:
 
 ### ConsultaSim — `https://consulta-sim.vercel.app/`
 
 ```text
-Resumo: 1 erro · 5 warnings · 1 info · 14 ok · 3 pulados   (exit 1)
+Resumo (pós-correção): 0 erros · 6 warnings · 1 info · 17 ok · 0 pulados   (exit 0)
 ```
 
 | Regra | Severidade | Achado |
 |---|---|---|
-| `sw/available` | error | `GET https://consulta-sim.vercel.app/sw.js` responde **HTML** (`text/html`) redirecionado para `/login` — o service worker precisa ser servido como JavaScript. |
+| `sw/available` | — | ✅ passa: `/sw.js` responde 200 `application/javascript` (após isentar o SW no middleware). |
+| `sw/precache` | — | ✅ passa: `precacheAndRoute` (workbox) com o app shell. |
+| `sw/navigation-strategy` | — | ✅ passa: `registerRoute("/", NetworkFirst(...))`. |
+| `sw/offline-fallback` | warning | O service worker não tem fallback offline (`setCatchHandler`/`caches.match('/offline.html')`). |
 | `manifest/maskable-icon` | warning | Manifest sem ícone `purpose: "maskable"`. |
 | `manifest/id` | warning | Manifest sem `id` estável. |
 | `manifest/lang` | warning | Manifest sem `lang`. |
@@ -151,7 +154,7 @@ Resumo: 1 erro · 5 warnings · 1 info · 14 ok · 3 pulados   (exit 1)
 | `sw/registered` | warning | Nenhuma chamada `serviceWorker.register(...)` com URL literal nos 14 scripts analisados (o registro pode ser dinâmico — o relatório sugere confirmar no DevTools). |
 | `manifest/dir` | info | Sem `dir` (padrão `ltr`). |
 
-> **Por que o `sw/available` falhou:** o `middleware.ts` do app protege tudo com login, e o `matcher` isenta `login`, `_next/static`, `_next/image`, `icons`, `manifest.json` e `favicon.ico` — mas **não isenta `/sw.js`** (nem os chunks `workbox-*.js`). Sem sessão, a requisição cai no `/login` e o navegador rejeita o registro do service worker. É um achado real e acionável: basta liberar o service worker no matcher.
+> **O que a primeira auditoria encontrou (e virou correção):** antes do PR #1 o ConsultaSim dava **1 erro · 5 warnings · 1 info · 14 ok · 3 pulados** (exit 1): `GET /sw.js` devolvia **HTML** (`text/html`) redirecionado para `/login`, porque o `middleware.ts` isentava `login`, `_next/static`, `_next/image`, `icons`, `manifest.json` e `favicon.ico` — mas **não isentava `/sw.js`** (nem os chunks `workbox-*.js` / `swe-worker-*.js`). Sem sessão, o navegador rejeitava o registro do service worker. A correção isentou esses arquivos no `matcher` (mantendo as rotas do app protegidas) e foi validada em produção: `/sw.js`, `workbox-*.js` e `swe-worker-*.js` agora respondem 200 como JavaScript e `sw/available` passa.
 
 ### AnotaSim — `https://anota-sim.vercel.app/`
 
@@ -172,7 +175,7 @@ Resumo: 0 erros · 6 warnings · 1 info · 17 ok · 0 pulados   (exit 0)
 | `sw/registered` | warning | Nenhuma chamada `serviceWorker.register(...)` com URL literal nos 15 scripts analisados (registro pode ser dinâmico). |
 | `manifest/dir` | info | Sem `dir` (padrão `ltr`). |
 
-Nos dois casos os ícones 192/512 e o manifest estão corretos; o que falta são campos de qualidade do manifest e, no ConsultaSim, o service worker bloqueado pelo middleware. Os dois PWAs já tinham service worker por workbox (`next-pwa` / `@ducanh2912/next-pwa`).
+Nos dois casos os ícones 192/512 e o manifest estão corretos; o que falta são campos de qualidade do manifest e fallback offline no service worker. Os dois PWAs usam service worker por workbox (`next-pwa` / `@ducanh2912/next-pwa`).
 
 ## Como funciona
 
