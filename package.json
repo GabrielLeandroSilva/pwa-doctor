@@ -1,0 +1,45 @@
+{
+  "name": "pwa-doctor",
+  "version": "0.1.0",
+  "description": "CLI que audita seu PWA e diz o que impede a instalação: manifest, service worker, ícones e requisitos — com correção sugerida e saída JSON para CI.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "pwa-doctor": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "pwa",
+    "cli",
+    "audit",
+    "manifest",
+    "service-worker",
+    "lighthouse",
+    "nextjs"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "docs": "node scripts/gen-docs.mjs",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run test && npm run docs -- --check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
