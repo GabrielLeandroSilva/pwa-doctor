@@ -16,14 +16,15 @@ O `pwa-doctor` é um CLI opinativo e rápido que audita um **PWA publicado (URL)
 Requer **Node.js 20 ou superior**. Não há dependências de runtime.
 
 ```bash
-# direto do GitHub (funciona hoje, sem depender do npm)
-npx github:GabrielLeandroSilva/pwa-doctor https://meu-app.vercel.app
+# direto do GitHub — npm 12+ bloqueia fetch de git por padrão, por isso --allow-git=all
+# (em npm 10/11 basta: npx github:GabrielLeandroSilva/pwa-doctor https://meu-app.vercel.app)
+npx --yes --allow-git=all github:GabrielLeandroSilva/pwa-doctor https://meu-app.vercel.app
 
-# depois da primeira publicação no npm, o mesmo comando fica:
+# depois da primeira publicação no npm, o mesmo vira:
 npx pwa-doctor https://meu-app.vercel.app
 ```
 
-> O pacote `pwa-doctor` está pronto para `npm publish` (nome livre no registry), mas ainda **não foi publicado** — até lá use `npx github:GabrielLeandroSilva/pwa-doctor`, ou clone o repo e rode `npm ci && npm run build && node dist/cli.js <alvo>`.
+> O pacote `pwa-doctor` está pronto para `npm publish` (nome livre no registry), mas ainda **não foi publicado** — até lá use a linha do GitHub acima, ou clone o repo e rode `npm ci && npm run build && node dist/cli.js <alvo>`.
 
 ## Uso
 
