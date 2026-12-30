@@ -1,6 +1,7 @@
 # pwa-doctor
 
 [![CI](https://github.com/GabrielLeandroSilva/pwa-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielLeandroSilva/pwa-doctor/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/pwa-doctor?color=cb3837&logo=npm&logoColor=white)](https://www.npmjs.com/package/pwa-doctor)
 ![Node.js >= 20](https://img.shields.io/badge/Node.js-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3da639)
 ![Regras](https://img.shields.io/badge/regras-24-4f46e5)
@@ -16,15 +17,19 @@ O `pwa-doctor` é um CLI opinativo e rápido que audita um **PWA publicado (URL)
 Requer **Node.js 20 ou superior**. Não há dependências de runtime.
 
 ```bash
+npx pwa-doctor https://meu-app.vercel.app
+```
+
+Também dá para instalar globalmente (`npm install -g pwa-doctor`) ou rodar sem depender do npm:
+
+```bash
 # direto do GitHub — npm 12+ bloqueia fetch de git por padrão, por isso --allow-git=all
 # (em npm 10/11 basta: npx github:GabrielLeandroSilva/pwa-doctor https://meu-app.vercel.app)
 npx --yes --allow-git=all github:GabrielLeandroSilva/pwa-doctor https://meu-app.vercel.app
 
-# depois da primeira publicação no npm, o mesmo vira:
-npx pwa-doctor https://meu-app.vercel.app
+# ou o tarball da release (npm 12+ exige --allow-remote=all)
+npx --yes --allow-remote=all https://github.com/GabrielLeandroSilva/pwa-doctor/releases/download/v0.1.0/pwa-doctor-0.1.0.tgz https://meu-app.vercel.app
 ```
-
-> O pacote `pwa-doctor` está pronto para `npm publish` (nome livre no registry), mas ainda **não foi publicado** — até lá use a linha do GitHub acima, ou clone o repo e rode `npm ci && npm run build && node dist/cli.js <alvo>`.
 
 ## Uso
 
